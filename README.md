@@ -387,7 +387,7 @@ The printer ports are raw TCP, not HTTP, so they can't go through an HTTP proxy.
 | Downloaded bit image | `GS * x y d…` | Consumed safely |
 | Anything else | `ESC x n`, `GS x n` | Skipped, assuming one parameter byte, so the bytes never show up as text |
 
-Text is decoded as **UTF-8**. `CR`, `TAB` and other control bytes are ignored.
+Text is decoded as **UTF-8** by default. The `ESC t n` command selects CP437 (`n=0`), CP850 (`n=2`), or CP1252 (`n=16`). `ESC @` restores the UTF-8 default. `CR`, `TAB` and other control bytes are ignored.
 
 ## Project structure
 
@@ -450,7 +450,7 @@ The browser can't reach the WebSocket. Check that the server is running, that yo
 <details>
 <summary><b>Accented characters or symbols look wrong</b></summary>
 
-The simulator decodes text as UTF-8. If your software sends a legacy code page (CP437, CP850, CP1252, …), non-ASCII characters will be wrong. Plain ASCII always works.
+CP437, CP850 and CP1252 are supported through `ESC t n`. Unsupported code-page selections leave the current encoding unchanged.
 </details>
 
 <details>
@@ -464,7 +464,7 @@ Raster (`GS v 0`) and column (`ESC *`) images are supported. Images sent as `GS 
 Not supported yet. Contributions are welcome:
 
 - [ ] Draw barcodes (`GS k`) and QR codes (`GS ( k`)
-- [ ] Code page support (`ESC t`) for CP437 / CP850 / CP1252
+- [x] Code page support (`ESC t`) for CP437 / CP850 / CP1252
 - [ ] Separate 2× width and 2× height (currently any enlargement is drawn as double size)
 - [ ] Printer status replies (`DLE EOT`, `GS r`) for POS software that polls
 - [ ] Double-size mode for raster images
