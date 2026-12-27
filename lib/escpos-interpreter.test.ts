@@ -102,4 +102,36 @@ assert.deepStrictEqual(ev.map((e) => (e as any).text), ['after']);
 ev = run([G, 0x28, 0x6b, 3, 0, 49, 65, 50], 'after\n');
 assert.deepStrictEqual(ev.map((e) => (e as any).text), ['after']);
 
+
+// Explicit ESC/POS code pages.
+ev = run([E, 0x74, 2], [0x53, 0xa3], 'per C\n');
+assert.strictEqual((ev[0] as any).text, 'Súper C');
+
+ev = run([E, 0x74, 0], [0x82, 0xa4, 0x0a]);
+assert.strictEqual((ev[0] as any).text, 'éñ');
+
+ev = run([E, 0x74, 16], [0x80, 0xf1, 0x0a]);
+assert.strictEqual((ev[0] as any).text, '€ñ');
+
+// Split selection command and CP850 text.
+ev = run([E], [0x74], [2], [0xa3], [0x0a]);
+assert.strictEqual((ev[0] as any).text, 'ú');
+
+// Mixed encodings within the same line.
+ev = run('€', [E, 0x74, 2], [0xa3],
+         [E, 0x74, 16], [0xf1], '\n');
+assert.strictEqual((ev[0] as any).text, '€úñ');
+
+// Reset restores the simulator's original UTF-8 default.
+ev = run([E, 0x74, 2], [E, 0x40], '€\n');
+assert.strictEqual((ev[1] as any).text, '€');
+
+// Pending decoded text survives a code-page change and end().
+ev = [];
+it = new EscPosInterpreter((e) => ev.push(e));
+it.write(Buffer.from([E, 0x74, 2, 0xa3, E, 0x74, 16]));
+it.end();
+assert.strictEqual((ev[0] as any).text, 'ú');
+assert.deepStrictEqual(ev.map((e) => e.type), ['line', 'cut']);
+
 console.log('escpos-interpreter: all checks passed');
